@@ -1,20 +1,21 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "collection",
-      "settings": {}
+      "blocks": {
+        "all": { "type": "link", "settings": { "collection": "phone-cases", "label": "All cases" } },
+        "s2627": { "type": "link", "settings": { "collection": "2026-27-cases", "label": "26/27" } },
+        "s2526": { "type": "link", "settings": { "collection": "25-26", "label": "25/26" } },
+        "s2425": { "type": "link", "settings": { "collection": "24-25", "label": "24/25" } },
+        "s2324": { "type": "link", "settings": { "collection": "23-24", "label": "23/24" } },
+        "players": { "type": "link", "settings": { "collection": "player-manager-cases", "label": "Players and managers" } },
+        "illustrations": { "type": "link", "settings": { "collection": "illustration-cases", "label": "Illustrations" } },
+        "bielsa": { "type": "link", "settings": { "collection": "bielsa", "label": "Bielsa" } },
+        "dual": { "type": "link", "settings": { "collection": "dual-layer-cases", "label": "Dual-Layer" } }
+      },
+      "block_order": ["all", "s2627", "s2526", "s2425", "s2324", "players", "illustrations", "bielsa", "dual"],
+      "settings": { "all": "phone-cases" }
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main"]
 }

@@ -1,20 +1,48 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "product",
+      "blocks": {
+        "stars": {
+          "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
+        },
+        "printed": {
+          "type": "fact",
+          "settings": { "icon": "box", "heading": "Printed to order", "text": "Made for the phone you choose, in about 2 working days." }
+        },
+        "shipping": {
+          "type": "fact",
+          "settings": { "icon": "truck", "heading": "Free shipping on orders £25+", "text": "Sent tracked with DHL." }
+        },
+        "damaged": {
+          "type": "fact",
+          "settings": { "icon": "shield", "heading": "Arrives damaged?", "text": "Tell us within 30 days and we’ll help." }
+        },
+        "returns": { "type": "page", "settings": { "heading": "Shipping and returns", "page": "shipping-policy" } }
+      },
+      "block_order": ["stars", "printed", "shipping", "damaged", "returns"],
+      "settings": {
+        "subtitle": "Leeds United phone case",
+        "tough_text": "Slim, light snap-on case",
+        "dual_text": "Hard shell and shock-absorbing liner",
+        "finder": "find-my-model",
+        "collection": "phone-cases",
+        "show_dynamic_checkout": true
+      }
+    },
+    "reviews": {
+      "type": "apps",
+      "blocks": {
+        "reviews": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
+        }
+      },
+      "block_order": ["reviews"],
       "settings": {}
-    }
+    },
+    "related": { "type": "related-products", "settings": { "heading": "You might also like", "collection": "phone-cases" } }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main", "related", "reviews"]
 }

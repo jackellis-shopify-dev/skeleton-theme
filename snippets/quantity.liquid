@@ -1,0 +1,60 @@
+{% doc %}
+  Renders a quantity field with minus and plus buttons.
+
+  @param {string} name - Field name
+  @param {string} label - What the quantity is for, read by screen readers
+  @param {number} [value] - Starting quantity, 1 by default
+  @param {number} [min] - Lowest quantity, 1 by default
+
+  @example
+  {% render 'quantity', name: 'quantity', label: 'Quantity' %}
+{% enddoc %}
+<div class="quantity">
+  <button type="button" data-step="down" aria-label="{{ 'quantity.less' | t }}">{% render 'icon', name: 'minus' %}</button>
+  <input
+    type="number"
+    name="{{ name }}"
+    value="{{ value | default: 1 }}"
+    min="{{ min | default: 1 }}"
+    inputmode="numeric"
+    aria-label="{{ label | escape }}"
+  >
+  <button type="button" data-step="up" aria-label="{{ 'quantity.more' | t }}">{% render 'icon', name: 'plus' %}</button>
+</div>
+
+{% stylesheet %}
+  .quantity {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    width: 128px;
+    height: 58px;
+    border: 2px solid var(--color-foreground);
+    border-radius: var(--style-border-radius-inputs);
+  }
+  .quantity button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .quantity button:hover {
+    background: var(--tint);
+  }
+  .quantity .icon {
+    width: 18px;
+  }
+  .quantity input {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 700;
+    text-align: center;
+    appearance: textfield;
+  }
+  .quantity input::-webkit-inner-spin-button {
+    display: none;
+  }
+{% endstylesheet %}

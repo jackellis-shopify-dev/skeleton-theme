@@ -1,0 +1,185 @@
+{%- liquid
+  assign first = section.settings.image_1
+  assign second = section.settings.image_2
+  assign third = section.settings.image_3
+  assign sizes = '(max-width: 760px) 160px, 240px'
+-%}
+<div class="hero full-width">
+  <div class="scarf"></div>
+  <div class="hero__text">
+    <h1>{{ section.settings.heading }}</h1>
+    <p>{{ section.settings.text }}</p>
+    <div class="hero__actions">
+      {% if section.settings.button_label != blank %}
+        <a class="button" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+      {% endif %}
+      {% if section.settings.link_label != blank %}
+        <a class="link" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero__cases">
+    {%- if first -%}
+      {{ first | image_url: width: 480 | image_tag: loading: 'eager', widths: '240, 480', sizes: sizes }}
+    {%- else -%}
+      <img src="{{ 'case-away.webp' | asset_url }}" alt="{{ 'home.away_alt' | t | escape }}" width="469" height="963">
+    {%- endif -%}
+    {%- if second -%}
+      {{ second | image_url: width: 480 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '240, 480', sizes: sizes }}
+    {%- else -%}
+      <img
+        src="{{ 'case-home.webp' | asset_url }}"
+        alt="{{ 'home.home_alt' | t | escape }}"
+        width="471"
+        height="963"
+        fetchpriority="high"
+      >
+    {%- endif -%}
+    {%- if third -%}
+      {{ third | image_url: width: 480 | image_tag: loading: 'eager', widths: '240, 480', sizes: sizes }}
+    {%- else -%}
+      <img src="{{ 'case-third.webp' | asset_url }}" alt="{{ 'home.third_alt' | t | escape }}" width="467" height="963">
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .hero {
+    position: relative;
+    height: 600px;
+    overflow: hidden;
+    background: var(--royal);
+    color: #fff;
+  }
+  .hero :focus-visible {
+    outline-color: var(--yellow);
+  }
+  .hero .scarf {
+    position: absolute;
+    inset: auto 0 0;
+    height: 92px;
+  }
+  .hero__text {
+    position: absolute;
+    z-index: 2;
+    top: 92px;
+    left: var(--gutter);
+    width: min(600px, 44%);
+  }
+  .hero h1 {
+    font-size: clamp(2.7rem, 4.9vw, 4.375rem);
+    line-height: 0.98;
+  }
+  .hero__text > p {
+    max-width: 420px;
+    margin: 1.375rem 0 2rem;
+    font-size: 1.25rem;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .hero__cases {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 26px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: min(650px, 48%);
+  }
+  .hero__cases img {
+    flex: none;
+    width: auto;
+    height: min(420px, 30vw);
+    filter: drop-shadow(0 18px 20px rgb(10 20 52 / 0.4));
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .hero__cases img:nth-child(2) {
+    z-index: 1;
+    height: min(490px, 35vw);
+    animation-delay: 0.09s;
+  }
+  .hero__cases img:nth-child(3) {
+    animation-delay: 0.18s;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(110px);
+    }
+  }
+
+  @media (min-width: 761px) and (max-width: 1240px) {
+    .hero {
+      height: 520px;
+    }
+    .hero__text {
+      top: 64px;
+    }
+    .hero__cases img {
+      height: 28.5vw;
+    }
+    .hero__cases img:nth-child(2) {
+      height: 33vw;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.75rem;
+      height: auto;
+      padding: 2.125rem var(--page-margin) 18px;
+    }
+    .hero .scarf {
+      height: 66px;
+    }
+    .hero__text {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: auto;
+    }
+    .hero__text > p {
+      margin: 0.875rem 0 1.375rem;
+      font-size: 1.0625rem;
+    }
+    .hero__cases {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      width: auto;
+    }
+    .hero__cases img {
+      height: 270px;
+    }
+    .hero__cases img:nth-child(2) {
+      height: 318px;
+      margin: 0 -8px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Banner",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Cases made for your phone" },
+    { "type": "inline_richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button text", "default": "Shop now" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "link_label", "label": "Second link text" },
+    { "type": "url", "id": "link_url", "label": "Second link" },
+    { "type": "header", "content": "Cases", "info": "Use cut-out images with a transparent background. Leave empty to use the built-in 26/27 kit cases." },
+    { "type": "image_picker", "id": "image_1", "label": "Left case" },
+    { "type": "image_picker", "id": "image_2", "label": "Middle case" },
+    { "type": "image_picker", "id": "image_3", "label": "Right case" }
+  ],
+  "presets": [{ "name": "Banner" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

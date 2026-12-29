@@ -1,13 +1,13 @@
-{% comment %}
-  This section is used in the page template to render store pages like About us
-  or Contact us.
+<div class="page-top">
+  <h1>{{ page.title | escape }}</h1>
+  <div class="rte page__content">{{ page.content }}</div>
+</div>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/page
-{% endcomment %}
-
-<h1>{{ page.title }}</h1>
-
-{{ page.content }}
+{% stylesheet %}
+  .page__content:not(:empty) {
+    margin-top: 1.75rem;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

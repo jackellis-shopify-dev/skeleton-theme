@@ -1,0 +1,33 @@
+{% doc %}
+  Renders phone models as select options, grouped by brand. Models must already be in brand order.
+
+  @param {string[]} models - Phone model names
+  @param {object[]} [variants] - Matching variants; when given, each option's value is the variant ID
+
+  @example
+  {% render 'phone-options', models: models %}
+{% enddoc %}
+{%- # theme-check-disable UnclosedHTMLElement -%}
+{%- liquid
+  assign group = ''
+-%}
+{%- for model in models -%}
+  {%- assign brand = model | split: ' ' | first -%}
+  {%- if brand != group -%}
+    {%- if group != '' -%}</optgroup>{%- endif -%}
+    {%- assign group = brand -%}
+    <optgroup label="{{ brand | replace: 'Google', 'Google Pixel' | replace: 'Oneplus', 'OnePlus' | escape }}">
+  {%- endif -%}
+  {%- assign variant = variants[forloop.index0] -%}
+  <option
+    value="{{ variant.id | default: model | escape }}"
+    data-model="{{ model | escape }}"
+    {% if variant and variant.available == false %}
+      disabled
+    {% endif %}
+  >
+    {{- model | replace: 'Oneplus', 'OnePlus' | escape -}}
+    {%- if variant and variant.available == false %} ({{ 'cards.sold_out' | t }}){% endif -%}
+  </option>
+{%- endfor -%}
+{%- if group != '' -%}</optgroup>{%- endif -%}

@@ -1,0 +1,32 @@
+{%- capture url -%}
+  {{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit=4
+{%- endcapture -%}
+<div data-related="{{ url }}">
+  {% if recommendations.performed? and recommendations.products_count > 0 %}
+    <div class="band">
+      <div class="band__head">
+        <h2>{{ section.settings.heading }}</h2>
+        {% if section.settings.collection != blank %}
+          <a class="link" href="{{ section.settings.collection.url }}">{{ 'general.see_all' | t }}</a>
+        {% endif %}
+      </div>
+      <div class="grid">
+        {% for product in recommendations.products %}
+          {% render 'product-card', product: product %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Related products",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "You might also like" },
+    { "type": "collection", "id": "collection", "label": "Collection for the See all link" }
+  ],
+  "presets": [{ "name": "Related products" }],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

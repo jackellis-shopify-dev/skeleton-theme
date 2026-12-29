@@ -1,47 +1,169 @@
-{% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
+{%- liquid
+  capture phones
+    render 'phone-list'
+  endcapture
+  assign phones = phones | strip | split: '|'
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+-%}
+<div class="page-top">
+  <h1>{% render 'collection-name', title: collection.title %}</h1>
+  {% if collection.description != blank %}
+    <div class="rte collection__text">{{ collection.description }}</div>
+  {% endif %}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
-
-<h1>{{ collection.title }}</h1>
-
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
+  {% if section.blocks.size > 0 %}
+    <nav class="chips collection__links" aria-label="{{ 'collections.title' | t }}">
+      {% for block in section.blocks %}
+        {% if block.settings.collection.products_count > 0 %}
+          <a
+            href="{{ block.settings.collection.url }}"
+            {% if block.settings.collection.id == collection.id %}
+              aria-current="page"
+            {% endif %}
+            {{ block.shopify_attributes }}
+          >
+            {{- block.settings.label | default: block.settings.collection.title | escape -}}
+          </a>
         {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
-        </div>
-      </div>
-    {% endfor %}
+      {% endfor %}
+    </nav>
+  {% endif %}
 
-    {{ paginate | default_pagination }}
+  <form class="toolbar" data-phone-form data-auto>
+    <label>
+      {{ 'collections.phone' | t }}
+      <span class="select">
+        <select class="field" name="filter.v.option.model">
+          <option value="">{{ 'collections.any_phone' | t }}</option>
+          {% render 'phone-options', models: phones %}
+        </select>
+        {% render 'icon', name: 'down' %}
+      </span>
+    </label>
+    <label>
+      {{ 'collections.sort' | t }}
+      <span class="select">
+        <select class="field" name="sort_by">
+          {% for option in collection.sort_options %}
+            <option
+              value="{{ option.value }}"
+              {% if option.value == sort_by %}
+                selected
+              {% endif %}
+            >
+              {{- option.name | escape -}}
+            </option>
+          {% endfor %}
+        </select>
+        {% render 'icon', name: 'down' %}
+      </span>
+    </label>
+    <noscript><button class="button">{{ 'collections.apply' | t }}</button></noscript>
+  </form>
+
+  {%- # shortcut: phone hiding works per page, so once a collection passes 100 cases switch on the phone filter in Search & Discovery -%}
+  {% paginate collection.products by 100 %}
+    <div class="grid" data-results>
+      {% for product in collection.products %}
+        {%- liquid
+          assign loading = 'lazy'
+          if forloop.index <= 4
+            assign loading = 'eager'
+          endif
+        -%}
+        {% render 'product-card', product: product, loading: loading %}
+      {% endfor %}
+    </div>
+    <p
+      class="collection__empty"
+      data-no-results="{{ 'collections.empty_phone' | t: phone: '[phone]' | escape }}"
+      {% if collection.products.size > 0 %}
+        hidden
+      {% endif %}
+    >
+      <span>{{ 'collections.empty' | t }}</span>
+      <a class="link" href="{{ section.settings.all.url | default: routes.all_products_collection_url }}">
+        {{- 'product.all_cases' | t -}}
+      </a>
+    </p>
+    {% if paginate.pages > 1 %}
+      <nav class="pagination" aria-label="{{ 'general.pages' | t }}">{{ paginate | default_pagination }}</nav>
+    {% endif %}
   {% endpaginate %}
 </div>
 
 {% stylesheet %}
-  .collection-products {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+  .collection__text {
+    margin-top: 0.875rem;
+  }
+  .collection__links {
+    margin-top: 1.375rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin: 1.75rem 0;
+    padding: 1.125rem 1.25rem;
+    border-radius: 12px;
+    background: var(--tint);
+  }
+  .toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+  }
+  .toolbar .select {
+    width: min(300px, 60vw);
+  }
+  .collection__empty {
+    padding: 2.5rem 0;
+    font-size: 1.125rem;
+  }
+
+  @media (max-width: 760px) {
+    .collection__links {
+      flex-wrap: nowrap;
+      margin-inline: calc(var(--page-margin) * -1);
+      padding-inline: var(--page-margin);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .collection__links a {
+      flex: none;
+    }
+    .toolbar {
+      display: grid;
+      margin: 1.25rem 0;
+      padding: 1rem;
+    }
+    .toolbar label {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+    .toolbar .select {
+      width: 100%;
+    }
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.collection",
-  "settings": []
+  "settings": [{ "type": "collection", "id": "all", "label": "All cases collection" }],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Collection link",
+      "settings": [
+        { "type": "paragraph", "content": "Hidden automatically while the collection has no products on sale." },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Text", "info": "Leave empty to use the collection's title." }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["collection"] }
 }
 {% endschema %}

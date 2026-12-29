@@ -1,0 +1,17 @@
+{% doc %}
+  Outputs a product's case type ("Tough case"), or nothing when the title names none.
+
+  @param {string} title - The product title
+
+  @example
+  {% render 'case-type', title: product.title %}
+{% enddoc %}
+{%- liquid
+  if title contains 'Dual-Layer'
+    echo 'cards.dual_layer' | t
+  elsif title contains 'Clear Phone Case'
+    echo 'cards.clear' | t
+  elsif title contains 'Tough'
+    echo 'cards.tough' | t
+  endif
+-%}

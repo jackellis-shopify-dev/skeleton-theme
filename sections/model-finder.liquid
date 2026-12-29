@@ -1,0 +1,56 @@
+{%- liquid
+  capture phones
+    render 'phone-list'
+  endcapture
+  assign phones = phones | strip | split: '|'
+  assign group = ''
+  assign url = section.settings.collection.url | default: routes.all_products_collection_url
+-%}
+{%- # theme-check-disable UnclosedHTMLElement -%}
+<div class="finder">
+  {% for phone in phones %}
+    {%- assign brand = phone | split: ' ' | first -%}
+    {% if brand != group %}
+      {% if group != '' %}</ul>{% endif %}
+      {%- assign group = brand -%}
+      <h2>{{ brand | replace: 'Google', 'Google Pixel' | replace: 'Oneplus', 'OnePlus' | escape }}</h2>
+      <ul class="finder__list">
+    {% endif %}
+    <li>
+      <a href="{{ url }}?filter.v.option.model={{ phone | url_encode }}" data-pick-phone="{{ phone | escape }}">
+        {{- phone | replace: 'Oneplus', 'OnePlus' | escape -}}
+      </a>
+    </li>
+  {% endfor %}
+  {% if group != '' %}</ul>{% endif %}
+</div>
+
+{% stylesheet %}
+  .finder h2 {
+    margin: 2.5rem 0 0.875rem;
+    font-size: 1.625rem;
+  }
+  .finder__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 0 1.25rem;
+  }
+  .finder__list a {
+    display: block;
+    padding: 0.625rem 0;
+    border-bottom: 1.5px solid var(--line);
+    font-weight: 560;
+  }
+  .finder__list a:hover {
+    border-color: var(--color-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Model finder",
+  "settings": [{ "type": "collection", "id": "collection", "label": "Collection to show" }],
+  "presets": [{ "name": "Model finder" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

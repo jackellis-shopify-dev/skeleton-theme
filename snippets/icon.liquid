@@ -1,0 +1,24 @@
+{% doc %}
+  Renders one of the theme's line icons.
+
+  @param {string} name - menu, close, search, account, basket, down, tick, box, truck, shield, minus or plus
+
+  @example
+  {% render 'icon', name: 'tick' %}
+{% enddoc %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {%- case name -%}
+    {%- when 'menu' -%}<path d="M3 6h18M3 12h18M3 18h18"/>
+    {%- when 'close' -%}<path d="M5 5l14 14M19 5L5 19"/>
+    {%- when 'search' -%}<path d="M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L21 21"/>
+    {%- when 'account' -%}<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20.5c.6-4 3.6-6 7.5-6s6.900 2 7.5 6"/>
+    {%- when 'basket' -%}<path d="M5 8h14l1 13H4zM8.5 10.5V7a3.500 3.500 0 017 0v3.500"/>
+    {%- when 'down' -%}<path d="M5 9l7 7 7-7"/>
+    {%- when 'tick' -%}<path d="M4 12.500l5.500 5.500L20 7"/>
+    {%- when 'box' -%}<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>
+    {%- when 'truck' -%}<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M6.500 19.500a2 2 0 100-4 2 2 0 000 4zM17.500 19.500a2 2 0 100-4 2 2 0 000 4z"/>
+    {%- when 'shield' -%}<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>
+    {%- when 'minus' -%}<path d="M5 12h14"/>
+    {%- when 'plus' -%}<path d="M5 12h14M12 5v14"/>
+  {%- endcase -%}
+</svg>

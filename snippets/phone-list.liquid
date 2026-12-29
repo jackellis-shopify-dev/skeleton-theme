@@ -1,0 +1,29 @@
+{% doc %}
+  Outputs every phone the store makes cases for, joined with "|" and in brand order.
+  Reads the two products chosen in Theme settings > Phone models.
+
+  @example
+  {% capture phones %}{% render 'phone-list' %}{% endcapture %}
+{% enddoc %}
+{%- liquid
+  assign first_models = settings.phone_product_1.options_by_name['Model'].values
+  assign second_models = settings.phone_product_2.options_by_name['Model'].values
+  assign brands = 'iPhone,Samsung,Google,Xiaomi,Oneplus' | split: ','
+  assign list = '|'
+  for brand in brands
+    for model in first_models
+      assign model_brand = model | split: ' ' | first
+      if model_brand == brand
+        assign list = list | append: model | append: '|'
+      endif
+    endfor
+    for model in second_models
+      assign model_brand = model | split: ' ' | first
+      assign key = '|' | append: model | append: '|'
+      unless model_brand != brand or list contains key
+        assign list = list | append: model | append: '|'
+      endunless
+    endfor
+  endfor
+  echo list | remove_first: '|'
+-%}

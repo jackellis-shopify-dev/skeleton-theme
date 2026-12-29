@@ -14,6 +14,7 @@
 
     {% style %}
       main {
+        padding-block: 3rem;
         text-align: center;
       }
       main img {
@@ -27,6 +28,7 @@
   <body>
     <main>
       <div class="shopify-section">
+        <div>
         <h1>{{ gift_card.balance | money }}</h1>
 
         {% if gift_card.enabled == false or gift_card.expired %}
@@ -67,6 +69,7 @@
             >
           </a>
         {% endif %}
+        </div>
       </div>
     </main>
   </body>

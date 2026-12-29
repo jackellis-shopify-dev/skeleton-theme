@@ -1,31 +1,41 @@
-{% comment %}
-  This section is used in the blog template to render the blog page listing all
-  articles within a blog.
+<div class="page-top">
+  <h1>{{ blog.title | escape }}</h1>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
-{% endcomment %}
-
-<h1>{{ blog.title }}</h1>
-
-{% paginate blog.articles by 5 %}
-  {% for article in blog.articles %}
-    <div>
-      {% if article.image %}
-        {{ article.image | image_url: width: 1000 | image_tag }}
-      {% endif %}
-      <h2>
-        {{ article.title | link_to: article.url }}
-      </h2>
-      {% assign date = article.published_at | time_tag: format: 'date' %}
-      <p>{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
-      <p>{{ article.excerpt }}</p>
+  {% paginate blog.articles by 9 %}
+    <div class="posts">
+      {% for article in blog.articles %}
+        {% assign date = article.published_at | time_tag: format: 'date' %}
+        <a href="{{ article.url }}">
+          {% if article.image %}
+            <span class="photo">
+              {{ article.image | image_url: width: 900 | image_tag: alt: '', widths: '360, 540, 900', sizes: '(max-width: 760px) 100vw, 430px' }}
+            </span>
+          {% endif %}
+          <h2 class="card__title">{{ article.title | escape }}</h2>
+          <p class="card__type">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+        </a>
+      {% endfor %}
     </div>
-  {% endfor %}
+    {% if paginate.pages > 1 %}
+      <nav class="pagination" aria-label="{{ 'general.pages' | t }}">{{ paginate | default_pagination }}</nav>
+    {% endif %}
+  {% endpaginate %}
+</div>
 
-  {%- if paginate.pages > 1 -%}
-    {{- paginate | default_pagination -}}
-  {%- endif -%}
-{% endpaginate %}
+{% stylesheet %}
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 2.25rem 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .posts .photo {
+    aspect-ratio: 3 / 2;
+  }
+  .posts .photo img {
+    mix-blend-mode: normal;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

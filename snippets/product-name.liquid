@@ -1,0 +1,18 @@
+{% doc %}
+  Outputs a product's design name on its own: "26-27 Home Kit // Leeds United Tough Phone Case" becomes "26/27 Home Kit".
+
+  @param {string} title - The product title
+
+  @example
+  {% render 'product-name', title: product.title %}
+{% enddoc %}
+{%- liquid
+  assign name = title | split: ' // ' | first | split: ' | ' | first
+  assign season = name | slice: 0, 5
+  assign dash = season | slice: 2
+  assign years = season | remove: '-' | plus: 0
+  if dash == '-' and years > 0
+    assign name = name | replace_first: '-', '/'
+  endif
+  echo name | escape
+-%}

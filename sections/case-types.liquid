@@ -1,0 +1,129 @@
+<div class="band">
+  <div class="band__head">
+    <h2>{{ section.settings.heading }}</h2>
+  </div>
+  <div class="types">
+    {% for block in section.blocks %}
+      {%- liquid
+        assign product = block.settings.product
+        assign position = block.settings.photo | minus: 1
+        assign photo = block.settings.image | default: product.images[position] | default: product.featured_image
+      -%}
+      <div class="type" {{ block.shopify_attributes }}>
+        <div class="type__photo photo">
+          {%- if photo -%}
+            {{ photo | image_url: width: 900 | image_tag: widths: '360, 540, 900', sizes: '(max-width: 760px) 100vw, 450px' }}
+          {%- endif -%}
+        </div>
+        <h3>
+          {{ block.settings.name | escape }}
+          {% if product.price %}
+            <span>{{ product.price | money }}</span>
+          {% endif %}
+        </h3>
+        <p>{{ block.settings.text }}</p>
+        <p class="type__fits">{{ block.settings.fits | escape }}</p>
+        <a class="link" href="{{ block.settings.link | default: product.url }}">
+          {{- block.settings.link_label | escape -}}
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .types {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .type {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 1.75rem 1.875rem;
+  }
+  .type + .type {
+    border-left: 1.5px solid var(--line);
+  }
+  .type__photo {
+    align-self: stretch;
+    height: 360px;
+    margin: 0 -1.75rem 1.5rem;
+    border-radius: 0;
+  }
+  .type__photo img {
+    object-fit: contain;
+  }
+  .type h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    align-self: stretch;
+    font-size: 1.5625rem;
+  }
+  .type h3 span {
+    font-size: 1.0625rem;
+    font-stretch: 100%;
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+  .type p {
+    margin-top: 0.625rem;
+  }
+  .type .type__fits {
+    margin-bottom: 1.125rem;
+    font-size: 0.9375rem;
+    color: var(--soft);
+  }
+  .type .link {
+    margin-top: auto;
+  }
+
+  @media (max-width: 760px) {
+    .types {
+      grid-template-columns: 1fr;
+    }
+    .type {
+      padding: 0 1.25rem 1.5rem;
+    }
+    .type + .type {
+      border-left: 0;
+      border-top: 1.5px solid var(--line);
+    }
+    .type__photo {
+      height: 300px;
+      margin: 0 -1.25rem 1.25rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Case types",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Which case is right for you?" }
+  ],
+  "blocks": [
+    {
+      "type": "type",
+      "name": "Case type",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Tough" },
+        { "type": "product", "id": "product", "label": "Example product", "info": "Sets the price and photo." },
+        { "type": "range", "id": "photo", "label": "Which product photo", "min": 1, "max": 5, "step": 1, "default": 1 },
+        { "type": "image_picker", "id": "image", "label": "Or choose an image" },
+        { "type": "inline_richtext", "id": "text", "label": "Description" },
+        { "type": "text", "id": "fits", "label": "Phones it comes in" },
+        { "type": "text", "id": "link_label", "label": "Link text", "default": "Shop now" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Leave empty to link to the example product." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Case types" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

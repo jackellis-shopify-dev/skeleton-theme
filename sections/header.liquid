@@ -1,59 +1,269 @@
-<header>
-  <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
-  </h2>
+{%- capture menu -%}
+  {%- for link in section.settings.menu.links -%}
+    {%- liquid
+      assign title = link.title
+      assign shouting = title | upcase
+      if title == shouting
+        assign title = title | downcase | capitalize
+      endif
+    -%}
+    <li>
+      {%- if link.links.size > 0 -%}
+        <details>
+          <summary>{{ title | escape }}{% render 'icon', name: 'down' %}</summary>
+          <ul class="menu__sub">
+            {%- for child in link.links -%}
+              <li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </details>
+      {%- else -%}
+        <a
+          href="{{ link.url }}"
+          {% if link.current %}
+            aria-current="page"
+          {% endif %}
+        >
+          {{- title | escape -}}
+        </a>
+      {%- endif -%}
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
 
-  <div class="header__menu">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+<header class="header">
+  <details class="header__drawer">
+    <summary aria-label="{{ 'general.menu' | t }}">
+      {% render 'icon', name: 'menu' %}
+      {% render 'icon', name: 'close' %}
+    </summary>
+    <nav aria-label="{{ 'general.menu' | t }}">
+      <ul class="menu">
+        {{ menu }}
+        {% if shop.customer_accounts_enabled %}
+          <li class="header__drawer-account"><a href="{{ routes.account_url }}">{{ 'general.account' | t }}</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </details>
+
+  <a class="header__logo" href="{{ routes.root_url }}">
+    {%- if section.settings.logo -%}
+      {{ section.settings.logo | image_url: width: 240 | image_tag: alt: '', widths: '120, 240', sizes: '64px' }}
+    {%- else -%}
+      <img src="{{ 'logo.webp' | asset_url }}" alt="" width="240" height="178">
+    {%- endif -%}
+    {{ shop.name | escape }}
+  </a>
+
+  <nav class="header__nav" aria-label="{{ 'general.menu' | t }}">
+    <ul class="menu">
+      {{ menu }}
+    </ul>
+  </nav>
 
   <div class="header__icons">
+    <a href="{{ routes.search_url }}" aria-label="{{ 'search.title' | t }}">{% render 'icon', name: 'search' %}</a>
     {% if shop.customer_accounts_enabled %}
-      <shopify-account menu="{{ section.settings.customer_account_menu }}">
-        {{ 'icon-account.svg' | inline_asset_content }}
+      <shopify-account class="header__account" menu="{{ section.settings.customer_account_menu }}">
+        {% render 'icon', name: 'account' %}
       </shopify-account>
     {% endif %}
-
-    <a href="{{ routes.cart_url }}">
+    <a href="{{ routes.cart_url }}" aria-label="{{ 'cart.link' | t: count: cart.item_count }}">
+      {% render 'icon', name: 'basket' %}
       {% if cart.item_count > 0 %}
-        <sup>{{ cart.item_count }}</sup>
+        <span class="header__count">{{ cart.item_count }}</span>
       {% endif %}
-
-      {{ 'icon-cart.svg' | inline_asset_content }}
     </a>
   </div>
 </header>
 
 {% stylesheet %}
-  header {
-    height: 5rem;
+  .header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 2rem;
+    height: 80px;
   }
-  header a {
+  .header__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.3125rem;
+    font-weight: 850;
+    font-stretch: 122%;
+    letter-spacing: -0.01em;
+  }
+  .header__logo img {
+    width: 64px;
+  }
+  .header__nav {
+    margin: 0 auto;
+  }
+  .menu {
+    display: flex;
+    gap: 0.25rem 1.75rem;
+    font-weight: 600;
+  }
+  .menu summary {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  .menu summary::-webkit-details-marker,
+  .header__drawer > summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu summary .icon {
+    width: 18px;
+  }
+  .header__nav .menu > li > a,
+  .header__nav summary {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .header__nav a:hover,
+  .header__nav a[aria-current],
+  .header__nav summary:hover {
+    border-color: var(--yellow);
+  }
+  .header__nav details {
     position: relative;
-    text-decoration: none;
-    color: var(--color-foreground);
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
-  header a sup {
+  .header__nav .menu__sub {
     position: absolute;
-    left: 100%;
-    overflow: hidden;
-    max-width: var(--page-margin);
+    z-index: 5;
+    min-width: 220px;
+    padding: 0.5rem;
+    border-radius: 10px;
+    background: var(--color-background);
+    box-shadow: 0 14px 32px rgb(18 32 63 / 0.22);
   }
-  header svg {
-    width: 2rem;
+  .menu__sub a {
+    display: block;
+    padding: 0.625rem 0.75rem;
   }
-  header .header__menu,
-  header .header__icons {
+  .header__icons {
     display: flex;
-    gap: 1rem;
+    margin-right: -10px;
+  }
+  .header__icons > * {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .header__count {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 19px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--royal);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 19px;
+    text-align: center;
+  }
+  .header__drawer,
+  .header__drawer-account {
+    display: none;
+  }
+
+  @media (max-width: 1240px) {
+    .header {
+      gap: 0.5rem;
+      height: 66px;
+    }
+    .header__logo {
+      margin-right: auto;
+      gap: 0.5rem;
+      font-size: 1.0625rem;
+    }
+    .header__logo img {
+      width: 50px;
+    }
+    .header__nav {
+      display: none;
+    }
+    .header__drawer {
+      display: block;
+      margin-left: -10px;
+    }
+    .header__drawer > summary {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      list-style: none;
+      cursor: pointer;
+    }
+    .header__drawer[open] > summary .icon:first-child,
+    .header__drawer:not([open]) > summary .icon:last-child {
+      display: none;
+    }
+    .header__drawer > nav {
+      position: absolute;
+      z-index: 5;
+      top: 100%;
+      left: calc(var(--page-margin) * -1);
+      right: calc(var(--page-margin) * -1);
+      padding: 0.5rem var(--page-margin) 1.5rem;
+      background: var(--color-background);
+      box-shadow: 0 18px 24px rgb(18 32 63 / 0.18);
+    }
+    .header {
+      position: relative;
+    }
+    .header__drawer .menu {
+      display: block;
+      font-size: 1.125rem;
+    }
+    .header__drawer .menu li + li {
+      border-top: 1.5px solid var(--line);
+    }
+    .header__drawer .menu li > a,
+    .header__drawer .menu summary {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.875rem 0;
+    }
+    .header__drawer .menu__sub {
+      padding: 0 0 0.5rem 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .header__account {
+      display: none;
+    }
+    .header__drawer-account {
+      display: block;
+    }
+  }
+
+  @media (max-width: 385px) {
+    .header__logo {
+      font-size: 0.9375rem;
+    }
+    .header__logo img {
+      width: 40px;
+    }
+  }
+
+  @media (max-width: 350px) {
+    .header__logo img {
+      display: none;
+    }
   }
 {% endstylesheet %}
 
@@ -61,11 +271,8 @@
 {
   "name": "t:general.header",
   "settings": [
-    {
-      "type": "link_list",
-      "id": "menu",
-      "label": "t:labels.menu"
-    },
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Leave empty to use the built-in scarf logo." },
+    { "type": "link_list", "id": "menu", "label": "t:labels.menu", "default": "main-menu" },
     {
       "type": "link_list",
       "id": "customer_account_menu",

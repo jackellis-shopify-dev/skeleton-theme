@@ -1,0 +1,80 @@
+{%- assign photo = section.settings.image | default: section.settings.product.featured_image -%}
+<div class="band">
+  <div class="artwork">
+    <div class="artwork__text">
+      <h2>{{ section.settings.heading }}</h2>
+      <p>{{ section.settings.text }}</p>
+      {% if section.settings.button_label != blank %}
+        <a class="button" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+      {% endif %}
+    </div>
+    <div class="artwork__photo photo">
+      {%- if photo -%}
+        {{ photo | image_url: width: 1400 | image_tag: widths: '400, 700, 1000, 1400', sizes: '(max-width: 760px) 100vw, 662px' }}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .artwork {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .artwork__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 4vw, 3.25rem);
+    border-radius: 14px;
+    background: var(--color-foreground);
+    color: #fff;
+  }
+  .artwork__text :focus-visible {
+    outline-color: var(--yellow);
+  }
+  .artwork h2 {
+    font-size: clamp(2.0625rem, 3.2vw, 2.875rem);
+  }
+  .artwork p {
+    max-width: 430px;
+    margin: 1.125rem 0 1.75rem;
+    font-size: 1.125rem;
+  }
+  .artwork__photo {
+    height: 520px;
+    border-radius: 14px;
+  }
+  .artwork__photo img {
+    padding: 14px;
+    object-fit: contain;
+  }
+
+  @media (max-width: 760px) {
+    .artwork {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .artwork__photo {
+      height: 400px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Artwork",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading" },
+    { "type": "inline_richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button text" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "product", "id": "product", "label": "Product to show" },
+    { "type": "image_picker", "id": "image", "label": "Or choose an image" }
+  ],
+  "presets": [{ "name": "Artwork" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

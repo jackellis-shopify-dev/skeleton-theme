@@ -1,0 +1,18 @@
+{% doc %}
+  Renders a price, with the previous price when it is reduced.
+
+  @param {product} product - The product to price
+
+  @example
+  {% render 'price', product: product %}
+{% enddoc %}
+<p class="price">
+  {%- if product.compare_at_price > product.price -%}
+    <span class="visually-hidden">{{ 'cards.now' | t }}</span>
+  {%- endif -%}
+  {{ product.price | money }}
+  {%- if product.compare_at_price > product.price -%}
+    <span class="visually-hidden">{{ 'cards.was' | t }}</span>
+    <s>{{ product.compare_at_price | money }}</s>
+  {%- endif -%}
+</p>

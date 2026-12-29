@@ -1,52 +1,474 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+{%- liquid
+  # Tough and Dual-Layer versions of a design are separate products, matched by handle. Newer copies end in "-1",
+  # and win when both exist: two Pablo Hernandez designs share a name, and only the "-1" one has a Dual-Layer version.
+  assign base = product.handle | split: '-dual-layer-tough-phone-case' | first | split: '-tough-phone-case' | first
+  if base != product.handle
+    assign tough_handle = base | append: '-tough-phone-case'
+    assign tough_newer = tough_handle | append: '-1'
+    assign dual_handle = base | append: '-dual-layer-tough-phone-case'
+    assign dual_newer = dual_handle | append: '-1'
+    assign tough = all_products[tough_newer]
+    if tough.id == blank
+      assign tough = all_products[tough_handle]
+    endif
+    assign dual = all_products[dual_newer]
+    if dual.id == blank
+      assign dual = all_products[dual_handle]
+    endif
+  endif
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+  assign show_types = false
+  if tough.id != blank and dual.id != blank
+    if tough.id == product.id or dual.id == product.id
+      assign show_types = true
+    endif
+  endif
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
-</div>
+  assign is_phone_case = false
+  if product.options.size == 1 and product.options.first == 'Model'
+    assign is_phone_case = true
+  endif
+-%}
+{%- capture name -%}{% render 'product-name', title: product.title %}{%- endcapture -%}
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+<nav class="crumbs" aria-label="{{ 'product.breadcrumb' | t }}">
+  <a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a>
+  <span aria-hidden="true">/</span>
+  {% if collection %}
+    <a href="{{ collection.url }}">{% render 'collection-name', title: collection.title %}</a>
+  {% else %}
+    <a href="{{ section.settings.collection.url | default: routes.all_products_collection_url }}">
+      {{- 'product.all_cases' | t -}}
+    </a>
+  {% endif %}
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ name }}</span>
+</nav>
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
-
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
+<div class="product">
+  <div class="gallery">
+    <div
+      class="gallery__photos"
+      data-photos
+      {% if product.images.size > 1 %}
+        tabindex="0" role="group" aria-label="{{ 'product.photos' | t }}"
+      {% endif %}
+    >
+      {% for image in product.images %}
+        <div class="photo">
+          {%- liquid
+            assign loading = 'lazy'
+            assign priority = 'auto'
+            if forloop.first
+              assign loading = 'eager'
+              assign priority = 'high'
+            endif
+          -%}
+          {{
+            image
+            | image_url: width: 1400
+            | image_tag:
+              loading: loading,
+              fetchpriority: priority,
+              widths: '400, 700, 1000, 1400',
+              sizes: '(max-width: 760px) 100vw, 710px'
+          }}
+        </div>
       {% endfor %}
-    </select>
+    </div>
+    {% if product.images.size > 1 %}
+      <div class="gallery__thumbs">
+        {% for image in product.images %}
+          <button
+            class="photo"
+            type="button"
+            data-photo="{{ forloop.index0 }}"
+            aria-label="{{ 'product.show_photo' | t: number: forloop.index }}"
+            aria-current="{{ forloop.first }}"
+          >
+            {{ image | image_url: width: 400 | image_tag: alt: '', widths: '200, 400', sizes: '230px' }}
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
 
-    <input type="text" name="quantity" min="1" value="1">
+  <div class="buy" data-buy>
+    <h1>{{ name }}</h1>
+    {% if is_phone_case %}
+      <p class="buy__sub">{{ section.settings.subtitle | escape }}</p>
+    {% endif %}
+    {% render 'price', product: product %}
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
+    {% for block in section.blocks %}
+      {% if block.type == '@app' %}
+        {% render block %}
+      {% endif %}
+    {% endfor %}
+
+    {% if show_types %}
+      <div class="buy__types" role="group" aria-labelledby="case-type">
+        <p class="label" id="case-type">{{ 'product.case_type' | t }}</p>
+        {% assign pair = 'tough,dual' | split: ',' %}
+        {% for key in pair %}
+          {%- liquid
+            if key == 'tough'
+              assign version = tough
+              assign text = section.settings.tough_text
+            else
+              assign version = dual
+              assign text = section.settings.dual_text
+            endif
+            assign type_key = 'product.' | append: key
+          -%}
+          <a
+            href="{{ version.url }}"
+            data-case-type="{{ type_key | t }}"
+            data-models="{{ version.options_by_name['Model'].values | join: '|' | escape }}"
+            {% if version.id == product.id %}
+              aria-current="true"
+            {% endif %}
+          >
+            <b>{{ type_key | t }} <span>{{ version.price | money }}</span></b>
+            {{ text | escape }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% form 'product', product %}
+      {% if is_phone_case %}
+        <div class="label">
+          <label for="phone">{{ 'product.phone_model' | t }}</label>
+          {% if section.settings.finder != blank %}
+            <a class="link" href="{{ section.settings.finder.url }}">{{ 'product.find_model' | t }}</a>
+          {% endif %}
+        </div>
+        <span class="select">
+          <select class="field" id="phone" name="id" data-model-select required>
+            <option value="">{{ 'phone.choose' | t }}</option>
+            {% assign models = product.variants | map: 'title' %}
+            {% render 'phone-options', models: models, variants: product.variants %}
+          </select>
+          {% render 'icon', name: 'down' %}
+        </span>
+        <p class="fit" data-remembered hidden>
+          {% render 'icon', name: 'tick' %}
+          <span>{{ 'product.remembered' | t }}</span>
+        </p>
+        <p
+          class="buy__missing"
+          data-missing
+          data-other="{{ 'product.fits_other' | t: phone: '[phone]', type: '[type]' | escape }}"
+          data-none="{{ 'product.fits_none' | t: phone: '[phone]' | escape }}"
+          hidden
+        ></p>
+      {% elsif product.has_only_default_variant %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      {% else %}
+        <label class="label" for="option">{{ product.options | join: ' / ' | escape }}</label>
+        <span class="select">
+          <select class="field" id="option" name="id">
+            {% for variant in product.variants %}
+              <option
+                value="{{ variant.id }}"
+                {% if variant.id == product.selected_or_first_available_variant.id %}
+                  selected
+                {% endif %}
+                {% unless variant.available %}
+                  disabled
+                {% endunless %}
+              >
+                {{ variant.title | escape }} - {{ variant.price | money }}
+              </option>
+            {% endfor %}
+          </select>
+          {% render 'icon', name: 'down' %}
+        </span>
+      {% endif %}
+
+      <div class="buy__add">
+        {% assign quantity_label = 'quantity.label' | t %}
+        {% render 'quantity', name: 'quantity', label: quantity_label %}
+        <button
+          class="button"
+          name="add"
+          {% unless product.available %}
+            disabled
+          {% endunless %}
+        >
+          {% if product.available %}{{ 'product.add' | t }}{% else %}{{ 'cards.sold_out' | t }}{% endif %}
+        </button>
+      </div>
+      {% if section.settings.show_dynamic_checkout and product.available %}
+        {{ form | payment_button }}
+      {% endif %}
+    {% endform %}
+
+    <ul class="facts">
+      {% for block in section.blocks %}
+        {% if block.type == 'fact' %}
+          <li {{ block.shopify_attributes }}>
+            {% render 'icon', name: block.settings.icon %}
+            <span>
+              <b>{{ block.settings.heading | escape }}</b>
+              {{ block.settings.text }}
+            </span>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+
+    {% if product.description != blank %}
+      <details class="more">
+        <summary>{{ 'product.about' | t }}{% render 'icon', name: 'down' %}</summary>
+        <div class="rte">{{ product.description }}</div>
+      </details>
+    {% endif %}
+    {% for block in section.blocks %}
+      {% if block.type == 'page' and block.settings.page != blank %}
+        <details class="more" {{ block.shopify_attributes }}>
+          <summary>{{ block.settings.heading | escape }}{% render 'icon', name: 'down' %}</summary>
+          <div class="rte">{{ block.settings.page.content }}</div>
+        </details>
+      {% endif %}
+    {% endfor %}
+  </div>
 </div>
+
+{% stylesheet %}
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding: 0.5rem 0 1.375rem;
+    font-size: 0.875rem;
+    color: var(--soft);
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.625rem clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .gallery__photos {
+    display: flex;
+    height: clamp(410px, 46vw, 660px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    border-radius: 14px;
+  }
+  .gallery__photos .photo {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    border-radius: 0;
+  }
+  .gallery__thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.875rem;
+    margin-top: 0.875rem;
+  }
+  .gallery__thumbs button {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .gallery__thumbs button:hover {
+    border-color: var(--line);
+  }
+  .gallery__thumbs [aria-current='true'] {
+    border-color: var(--color-foreground);
+  }
+  .buy h1 {
+    font-size: clamp(2.1875rem, 3.2vw, 2.875rem);
+  }
+  .buy__sub {
+    margin-top: 0.5rem;
+    font-size: 1.125rem;
+    color: var(--soft);
+  }
+  .buy > .price {
+    margin: 1rem 0;
+    font-size: 1.625rem;
+  }
+  .buy > .price s {
+    font-size: 1.1875rem;
+  }
+  .label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.625rem;
+    font-weight: 700;
+  }
+  .buy__types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 1.625rem 0;
+  }
+  .buy__types .label {
+    grid-column: 1 / -1;
+    margin-bottom: -0.125rem;
+  }
+  .buy__types a {
+    padding: 0.9375rem 1rem;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--soft);
+  }
+  .buy__types a:hover {
+    border-color: var(--color-foreground);
+  }
+  .buy__types a[aria-current] {
+    border-color: var(--color-foreground);
+    background: #fff8da;
+    color: var(--color-foreground);
+  }
+  .buy__types b {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: 0.1875rem;
+    font-size: 1.0625rem;
+    white-space: nowrap;
+    color: var(--color-foreground);
+  }
+  .buy .fit,
+  .buy__missing {
+    margin-top: 0.5625rem;
+    font-size: 0.9375rem;
+  }
+  .buy__missing {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: var(--tint);
+    font-weight: 600;
+  }
+  .buy__add {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    gap: 0.75rem;
+    margin: 1.625rem 0 0.75rem;
+  }
+  .button:disabled {
+    background: var(--line);
+    cursor: not-allowed;
+  }
+  /* Buy now skips the form's own checks, so it only appears once a phone is chosen. */
+  form:has(select:invalid) .shopify-payment-button {
+    display: none;
+  }
+  .buy .shopify-payment-button__button--unbranded {
+    width: 100%;
+    border: 2px solid var(--color-foreground);
+    background: none;
+  }
+  .buy .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    background: var(--tint);
+  }
+  .facts {
+    margin-top: 1.625rem;
+    border-top: 1.5px solid var(--line);
+  }
+  .facts li {
+    display: flex;
+    gap: 0.875rem;
+    padding: 0.9375rem 0;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .facts b {
+    display: block;
+  }
+  .more {
+    border-bottom: 1.5px solid var(--line);
+  }
+  .more summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.9375rem 0;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more[open] summary .icon {
+    transform: rotate(180deg);
+  }
+  .more .rte {
+    padding-bottom: 1.5rem;
+  }
+
+  @media (max-width: 1180px) {
+    .buy__types b {
+      flex-direction: column;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .product {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .buy__types a {
+      padding: 0.8125rem;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.product",
-  "settings": [],
-  "disabled_on": {
-    "groups": ["header", "footer"]
-  }
+  "settings": [
+    { "type": "text", "id": "subtitle", "label": "Line under the title", "default": "Leeds United phone case" },
+    { "type": "text", "id": "tough_text", "label": "Tough description", "default": "Slim, light snap-on case" },
+    { "type": "text", "id": "dual_text", "label": "Dual-Layer description", "default": "Hard shell and shock-absorbing liner" },
+    { "type": "page", "id": "finder", "label": "Model finder page" },
+    { "type": "collection", "id": "collection", "label": "All cases collection" },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show quick checkout button", "default": true }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "box", "label": "Box" },
+            { "value": "truck", "label": "Van" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "tick", "label": "Tick" }
+          ],
+          "default": "box"
+        },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Printed to order" },
+        { "type": "inline_richtext", "id": "text", "label": "Text" }
+      ]
+    },
+    {
+      "type": "page",
+      "name": "Drop-down from a page",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping and returns" },
+        { "type": "page", "id": "page", "label": "Page" }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
 }
 {% endschema %}

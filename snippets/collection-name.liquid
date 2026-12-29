@@ -1,0 +1,15 @@
+{% doc %}
+  Outputs a collection's name in sentence case with "/" in seasons: "BIELSA" becomes "Bielsa", "23-24" becomes "23/24".
+
+  @param {string} title - The collection title
+
+  @example
+  {% render 'collection-name', title: collection.title %}
+{% enddoc %}
+{%- liquid
+  assign shouting = title | upcase
+  if title == shouting
+    assign title = title | downcase | capitalize
+  endif
+  render 'product-name', title: title
+-%}

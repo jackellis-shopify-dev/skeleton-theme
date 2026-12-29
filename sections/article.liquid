@@ -1,64 +1,81 @@
-{% comment %}
-  This section is used in the article template to render the article page, which
-  displays the full content of the blog post and can optionally include a
-  comments section for customers (not shown in this example).
+<article class="page-top post">
+  {% assign date = article.published_at | time_tag: format: 'date' %}
+  <h1>{{ article.title | escape }}</h1>
+  <p class="card__type">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+  {% if article.image %}
+    {{ article.image | image_url: width: 1400 | image_tag: widths: '400, 700, 1000, 1400', sizes: '(max-width: 760px) 100vw, 760px' }}
+  {% endif %}
+  <div class="rte">{{ article.content }}</div>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/article
-{% endcomment %}
+  {% if blog.comments_enabled? %}
+    <section id="comments">
+      <h2>{{ 'blog.article_comments' | t }}</h2>
+      {% paginate article.comments by 10 %}
+        {% for comment in article.comments %}
+          <div class="post__comment">
+            <b>{{ comment.author | escape }}</b>
+            {{ comment.created_at | time_tag: format: 'date' }}
+            {{ comment.content }}
+          </div>
+        {% endfor %}
+        {% if paginate.pages > 1 %}
+          <nav class="pagination" aria-label="{{ 'general.pages' | t }}">
+            {{ paginate | default_pagination: anchor: 'comments' }}
+          </nav>
+        {% endif %}
+      {% endpaginate %}
 
-{% if article.image %}
-  {{ article.image | image_url: width: 1000 | image_tag }}
-{% endif %}
+      {% form 'new_comment', article %}
+        <h2>{{ 'blog.comment_form_title' | t }}</h2>
+        {% if form.errors %}
+          <div class="errors" role="alert">{{ form.errors | default_errors }}</div>
+        {% endif %}
+        <label for="author">{{ 'blog.comment_form_name' | t }}</label>
+        <input class="field" type="text" name="comment[author]" id="author" value="{{ form.author }}" autocomplete="name" required>
+        <label for="email">{{ 'blog.comment_form_email' | t }}</label>
+        <input class="field" type="email" name="comment[email]" id="email" value="{{ form.email }}" autocomplete="email" required>
+        <label for="body">{{ 'blog.comment_form_body' | t }}</label>
+        <textarea class="field" name="comment[body]" id="body" rows="5" required>{{ form.body }}</textarea>
+        <button class="button">{{ 'blog.comment_form_submit' | t }}</button>
+      {% endform %}
+    </section>
+  {% endif %}
+</article>
 
-<h1>{{ article.title }}</h1>
-
-{% assign date = article.published_at | time_tag: format: 'date' %}
-<p>{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
-
-{{ article.content }}
-
-{% if blog.comments_enabled? %}
-  <h2>{{ 'blog.article_comments' | t }}</h2>
-
-  <div id="comments">
-    {% paginate article.comments by 10 %}
-      {% for comment in article.comments %}
-        <div>
-          <p>{{ comment.author }}</p>
-          <p>
-            {{- comment.created_at | time_tag: format: 'date' -}}
-          </p>
-          <p>{{ comment.content }}</p>
-        </div>
-      {% endfor %}
-
-      {{ paginate | default_pagination: anchor: 'comments' }}
-    {% endpaginate %}
-  </div>
-
-  {% form 'new_comment', article %}
-    <h2>{{ 'blog.comment_form_title' | t }}</h2>
-
-    {{ form.errors | default_errors }}
-
-    <div>
-      <label for="author">{{ 'blog.comment_form_name' | t }}</label>
-      <input type="text" name="comment[author]" id="author" value="{{ form.author }}" required>
-    </div>
-
-    <div>
-      <label for="email">{{ 'blog.comment_form_email' | t }}</label>
-      <input type="email" name="comment[email]" id="email" value="{{ form.email }}" required>
-    </div>
-
-    <div>
-      <label for="body">{{ 'blog.comment_form_body' | t }}</label>
-      <textarea name="comment[body]" id="body" required>{{ form.body }}</textarea>
-    </div>
-
-    <input type="submit" value="{{ 'blog.comment_form_submit' | t }}">
-  {% endform %}
-{% endif %}
+{% stylesheet %}
+  .post {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .post > .card__type {
+    margin: 0.75rem 0 1.75rem;
+  }
+  .post > img {
+    margin-bottom: 1.75rem;
+    border-radius: 14px;
+  }
+  .post section {
+    margin-top: 3.5rem;
+  }
+  .post__comment {
+    padding: 1.125rem 0;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .post form {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 2.5rem;
+  }
+  .post label {
+    margin-top: 0.5rem;
+    font-weight: 700;
+  }
+  .post form .button {
+    justify-self: start;
+    margin-top: 0.75rem;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

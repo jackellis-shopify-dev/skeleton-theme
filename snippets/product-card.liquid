@@ -1,0 +1,35 @@
+{% doc %}
+  Renders a product card. theme.js fills in whether the case fits the shopper's saved phone.
+
+  @param {product} product - The product to show
+  @param {string} [loading] - Image loading mode, "lazy" by default
+
+  @example
+  {% render 'product-card', product: product %}
+{% enddoc %}
+{%- liquid
+  assign models = product.options_by_name['Model'].values | join: '|'
+  assign loading = loading | default: 'lazy'
+-%}
+<a class="card" href="{{ product.url }}" data-models="{{ models | escape }}">
+  <span class="photo">
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 900
+        | image_tag: loading: loading, widths: '240, 360, 540, 720, 900', sizes: '(max-width: 760px) 50vw, 330px'
+      }}
+    {%- endif -%}
+  </span>
+  <h3 class="card__title">{% render 'product-name', title: product.title %}</h3>
+  <p class="card__type">{% render 'case-type', title: product.title %}</p>
+  {% if product.available %}
+    {% render 'price', product: product %}
+  {% else %}
+    <p class="price">{{ 'cards.sold_out' | t }}</p>
+  {% endif %}
+  <p class="fit" data-fit hidden>
+    {% render 'icon', name: 'tick' %}
+    <span></span>
+  </p>
+</a>

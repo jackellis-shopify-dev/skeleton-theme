@@ -1,0 +1,7 @@
+{
+  "sections": {
+    "main": { "type": "page", "settings": {} },
+    "finder": { "type": "model-finder", "settings": { "collection": "phone-cases" } }
+  },
+  "order": ["main", "finder"]
+}

@@ -1,8 +1,55 @@
 {
   "404": {
-    "title": "404",
-    "not_found": "Page not found.",
-    "back_to_shopping": "Back to shopping"
+    "title": "Page not found",
+    "not_found": "That page has moved or never existed.",
+    "back_to_shopping": "Browse all cases"
+  },
+  "general": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "account": "Account",
+    "home": "Home",
+    "see_all": "See all",
+    "pages": "Pages"
+  },
+  "home": {
+    "home_alt": "26/27 home kit case",
+    "away_alt": "26/27 away kit case",
+    "third_alt": "26/27 third kit case"
+  },
+  "cards": {
+    "tough": "Tough case",
+    "dual_layer": "Dual-Layer case",
+    "clear": "Clear case",
+    "now": "Now",
+    "was": "Was",
+    "sold_out": "Sold out",
+    "fits": "Fits {{ phone }}",
+    "no_fit": "Not made for {{ phone }}"
+  },
+  "phone": {
+    "choose": "Choose your phone"
+  },
+  "quantity": {
+    "label": "Quantity",
+    "less": "One less",
+    "more": "One more"
+  },
+  "product": {
+    "breadcrumb": "Breadcrumb",
+    "all_cases": "All cases",
+    "photos": "Product photos",
+    "show_photo": "Show photo {{ number }}",
+    "case_type": "Case type",
+    "tough": "Tough",
+    "dual": "Dual-Layer",
+    "phone_model": "Phone model",
+    "find_model": "Find my model",
+    "remembered": "We remembered your phone. Buying for someone else? Change it here.",
+    "fits_other": "This case isn’t made for {{ phone }}, but the {{ type }} version is.",
+    "fits_none": "This case isn’t made for {{ phone }}.",
+    "add": "Add to basket",
+    "about": "About this case"
   },
   "blog": {
     "article_comments": "Comments",
@@ -10,25 +57,49 @@
     "comment_form_body": "Comment",
     "comment_form_email": "Email",
     "comment_form_name": "Name",
-    "comment_form_submit": "Post",
+    "comment_form_submit": "Post comment",
     "comment_form_title": "Add a comment"
   },
   "cart": {
+    "title": "Your basket",
+    "link": {
+      "zero": "Basket, empty",
+      "one": "Basket, {{ count }} item",
+      "other": "Basket, {{ count }} items"
+    },
+    "empty": "Your basket is empty.",
+    "browse": "Browse all cases",
+    "for_phone": "For {{ phone }}",
+    "quantity_of": "Quantity of {{ title }}",
+    "remove": "Remove",
+    "total": "Total",
     "checkout": "Checkout",
-    "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
-  },
-  "customers": {
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "submit": "Sign in",
-      "title": "Login"
-    }
+    "update": "Update basket"
   },
   "collections": {
-    "title": "Collections"
+    "title": "Collections",
+    "phone": "Phone",
+    "any_phone": "Any phone",
+    "sort": "Sort by",
+    "apply": "Apply",
+    "empty": "No cases to show here.",
+    "empty_phone": "No cases here are made for {{ phone }}."
+  },
+  "newsletter": {
+    "email": "Email address",
+    "submit": "Sign up",
+    "success": "Thanks for signing up.",
+    "error": "Check your email address and try again."
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Try a player or a season",
+    "submit": "Search",
+    "no_results": "No results for “{{ terms }}”. Try a player’s name or a season, such as 26-27.",
+    "results": {
+      "one": "{{ count }} result for “{{ terms }}”",
+      "other": "{{ count }} results for “{{ terms }}”"
+    }
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
@@ -38,15 +109,8 @@
     "use_at_checkout": "Use this gift card at checkout"
   },
   "password": {
-    "title": "This shop is private",
+    "title": "Opening soon",
     "password": "Password",
     "enter": "Enter"
-  },
-  "search": {
-    "title": "Search",
-    "placeholder": "Search articles, pages, or products",
-    "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
   }
 }

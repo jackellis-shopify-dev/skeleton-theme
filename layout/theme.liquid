@@ -1,35 +1,25 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
-    {% # Inlined CSS Variables %}
+    <link rel="preload" href="{{ 'archivo.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
     {% render 'css-variables' %}
-
-    {% comment %}
-      Font preloading:
-      1. Preconnect to font CDN for faster connection
-      2. Preload only the critical font variant (base weight)
-      3. Additional variants load on-demand via @font-face
-    {% endcomment %}
-    {% unless settings.type_primary_font.system? %}
-      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
-
-      {% comment %} Preload the base font variant for initial page render {% endcomment %}
-      {{ settings.type_primary_font | font_url | preload_tag: as: 'font', crossorigin: 'anonymous' }}
-    {% endunless %}
-
-    {% # Load and preload the critical CSS %}
     {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
-
-    {% # Social, title, etc. %}
     {% render 'meta-tags' %}
-
+    <script src="{{ 'theme.js' | asset_url }}" defer></script>
     {{ content_for_header }}
   </head>
 
-  <body>
+  <body
+    data-fits="{{ 'cards.fits' | t: phone: '[phone]' | escape }}"
+    data-no-fit="{{ 'cards.no_fit' | t: phone: '[phone]' | escape }}"
+  >
+    <a class="skip-link visually-hidden" href="#content">{{ 'general.skip' | t }}</a>
+
     {% sections 'header-group' %}
 
-    {{ content_for_layout }}
+    <main id="content" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
     {% sections 'footer-group' %}
   </body>

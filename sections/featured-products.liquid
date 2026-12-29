@@ -1,0 +1,38 @@
+{%- liquid
+  assign collection = section.settings.collection
+  assign products = section.settings.products
+  if products.count == 0 or products == blank
+    assign products = collection.products
+  endif
+-%}
+<div class="band">
+  <div class="band__head">
+    <h2>{{ section.settings.heading }}</h2>
+    {% if collection and section.settings.link_label != blank %}
+      <a class="link" href="{{ collection.url }}">
+        {{- section.settings.link_label | escape -}}
+        <span class="visually-hidden">: {{ section.settings.heading | strip_html }}</span>
+      </a>
+    {% endif %}
+  </div>
+  <div class="grid">
+    {% for product in products limit: section.settings.limit %}
+      {% render 'product-card', product: product %}
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured products",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "New this season" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "product_list", "id": "products", "label": "Products", "limit": 12, "info": "Leave empty to show the first products in the collection." },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 4, "max": 12, "step": 4, "default": 4 },
+    { "type": "text", "id": "link_label", "label": "Link text", "default": "See all" }
+  ],
+  "presets": [{ "name": "Featured products" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}
