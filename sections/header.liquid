@@ -152,7 +152,8 @@
     display: flex;
     margin-right: -10px;
   }
-  .header__icons > * {
+  /* Shopify adds a hidden element beside the account icon, so size only the real icons. */
+  .header__icons > :is(a, .header__account) {
     position: relative;
     display: grid;
     place-items: center;
